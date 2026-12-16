@@ -1,0 +1,41 @@
+/* Store numbers module. Uses the shared tokens from src/index.css. */
+.num-subnav { margin-bottom: 18px; }
+.num-subnav a { color: var(--muted); padding: 7px 16px; border-radius: 999px; text-decoration: none; font-weight: 700; }
+.num-subnav a.active { background: var(--red); color: #fff; }
+
+.num-week { display: inline-flex; align-items: center; gap: 8px; }
+.num-week strong { min-width: 150px; text-align: center; }
+
+.num-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.num-kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.num-kpi span { display: block; color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+.num-kpi strong { display: block; font-size: 1.45rem; color: var(--burgundy); margin: 2px 0; }
+.num-kpi small { font-size: 0.8rem; color: var(--muted); }
+
+.num-table-wrap { overflow-x: auto; }
+.num-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+.num-table th, .num-table td { padding: 9px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.num-table th:first-child, .num-table td:first-child { text-align: left; }
+.num-table thead th { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+.num-table tr.num-district td { background: #f8efe7; font-weight: 700; color: var(--burgundy); }
+.num-table tr.num-total td { background: var(--burgundy); color: #fff; font-weight: 800; }
+.num-table tr.num-missing td { color: var(--muted); }
+.num-table a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.num-table a:hover { color: var(--red); }
+
+.num-up { color: var(--ok); }
+.num-down { color: var(--red); }
+.num-flag { color: var(--red); font-weight: 800; }
+.num-good { color: var(--ok); font-weight: 700; }
+
+.num-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+
+.num-trend { display: grid; gap: 4px; }
+.num-trend-row { display: grid; grid-template-columns: 110px 1fr 90px; gap: 10px; align-items: center; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.num-trend-row .bar span.over { background: var(--warn); }
+.num-trend-row > span:last-child { text-align: right; }
+
+.num-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.num-form .wide { grid-column: 1 / -1; }
+.num-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.num-csv-bad td { background: #fff3f4; }
