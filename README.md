@@ -82,3 +82,14 @@ New repairs go to `districts.tech_id`. Techs log hours and receipts in `repair_w
 owners record payments with `public.record_payment(tech)`, which marks the lines paid.
 Repair spend for a store = sum over `repair_work` joined to `repairs` of
 `hours * coalesce(paid_rate, profiles.hourly_rate) + receipts`.
+
+## Schedule & labor
+
+Module in `src/modules/schedules`, tables in `supabase/migrations/20261216013000_schedules_core.sql`.
+
+- `sched_weeks` (one per store per Monday, `draft` or `published`) and `sched_shifts` (person or open shift, date, start/end, unpaid break, position). Team members only see published weeks.
+- `sched_availability` (one row per person per weekday) and `sched_time_off` (pending → approved/denied; nobody but an owner approves their own).
+- `labor_rates` (hourly wage per person) and `labor_sales` (net sales per store per week, typed in for now). Owners see every wage, DMs see wages in their district, everyone sees their own. GMs only see totals.
+- RPCs: `schedule_people()`, `schedule_time_off(from, to)`, `labor_summary(from_week, to_week)` (hours, cost, sales per store per week).
+- Helpers: `private.can_schedule_store(store)` (owner/DM/GM over the store), `private.can_schedule_person(uid)`, `private.can_see_wage(uid)`.
+- Shift leads and team members now get the `schedule` area by default so they can see their shifts.

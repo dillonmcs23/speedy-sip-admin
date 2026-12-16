@@ -34,8 +34,8 @@ export const ROLE_AREAS: Record<AppRole, string[]> = {
   owner: AREA_ORDER,
   dm: ['home', 'repairs', 'checklists', 'schedule', 'inventory', 'training', 'announcements', 'numbers'],
   gm: ['home', 'repairs', 'checklists', 'schedule', 'inventory', 'training', 'announcements', 'numbers'],
-  shift_lead: ['home', 'repairs', 'checklists', 'inventory', 'training', 'announcements'],
-  team_member: ['home', 'repairs', 'checklists', 'training', 'announcements'],
+  shift_lead: ['home', 'repairs', 'checklists', 'schedule', 'inventory', 'training', 'announcements'],
+  team_member: ['home', 'repairs', 'checklists', 'schedule', 'training', 'announcements'],
   tech: ['home', 'repairs'],
 }
 
