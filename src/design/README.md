@@ -10,27 +10,8 @@ Everything that makes the app look like Swig. Speedy Sip, LLC proprietary.
 - Headings: Montserrat 800/900 (bundled, OFL). Body: system font.
 
 ## Use
-```tsx
-// main.tsx
-import './design/tokens.css';
-
-// App.tsx
-import { AppShell } from './design';
-<AppShell role={profile.role} isTech={profile.is_tech} context="Swig Nampa">
-  <Outlet />
-</AppShell>
-```
-`AppShell` uses `NavLink` from `react-router` (v7). `navFor(role)` in `nav.ts` decides which modules a role sees.
-That only shapes the menu; real permissions are Supabase RLS.
-
-Mount `<StyleGuide />` at `/design` to preview everything.
-
-## Roles
-Owner > District Manager > General Manager > Shift Lead > Team Member, plus an `isTech` flag for repair techs (Mark).
-
-## index.html
-```html
-<link rel="icon" type="image/png" href="/brand/favicon-32.png" />
-<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
-<meta name="theme-color" content="#CC1A33" />
-```
+- `src/main.tsx` imports `design/tokens.css` before `index.css`. `index.css` maps its short names (`--red`, `--line`, `--ink`...) onto these tokens, so existing pages follow the design.
+- `src/pages/Layout.tsx` renders `<AppShell items=... />`. Items come from `areasFor(profile)` plus `labelFor/pathFor/iconFor`, so a new module shows up in the menu by itself. Phones get the first three as tabs plus a More sheet; computers get a sidebar.
+- Components (`Button`, `Card`, `RepairStatusPill`, `TextField`, `SelectField`, `TextAreaField`, `PageHeader`, `StatCard`, `EmptyState`, `SwigLogo`, `ProprietaryFooter`) use `ss-*` classes. New module pages should prefer them.
+- `<StyleGuide />` (src/design/StyleGuide.tsx) shows everything on one page.
+- Logo: `public/brand/swig-badge-{96,192,512,1024}.png`, transparent, cut from the catalogue at 600 dpi.
