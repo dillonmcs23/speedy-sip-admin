@@ -1,0 +1,249 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { useAuth } from '../../auth/AuthProvider'
+import { supabase } from '../../lib/supabase'
+import { useOrg } from '../../lib/org'
+import { canManageRepairs } from '../../lib/roles'
+import { itemLabel, STATUS, URGENCY } from '../../lib/equipment'
+import PageHead from '../../components/PageHead'
+import { ago, money, REPAIR_COLUMNS, signedUrls, uploadPhotos, type Repair, type Work } from './data'
+
+type Event = { id: number; at: string; by: string | null; what: string }
+
+export default function RepairDetail() {
+  const { id } = useParams()
+  const { profile } = useAuth()
+  const org = useOrg()
+  const [repair, setRepair] = useState<Repair | null | undefined>(undefined)
+  const [events, setEvents] = useState<Event[]>([])
+  const [work, setWork] = useState<Work[]>([])
+  const [photos, setPhotos] = useState<string[]>([])
+  const [plan, setPlan] = useState('')
+  const [error, setError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    const { data } = await supabase.from('repairs').select(REPAIR_COLUMNS).eq('id', id!).maybeSingle()
+    setRepair((data as Repair) ?? null)
+    if (!data) return
+    setPlan(data.plan ?? '')
+    setPhotos(await signedUrls('repair-photos', data.photo_paths))
+    const [ev, wk] = await Promise.all([
+      supabase.from('repair_events').select('id, at, by, what').eq('repair_id', id!).order('at'),
+      supabase.from('repair_work').select('*').eq('repair_id', id!).order('work_date'),
+    ])
+    setEvents((ev.data ?? []) as Event[])
+    setWork((wk.data ?? []) as Work[])
+  }, [id])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  if (repair === undefined || !profile) return <p className="muted">Loading…</p>
+  if (repair === null) return <div className="card empty">That repair isn't there, or you can't see it.</div>
+
+  const manage = canManageRepairs(profile.role)
+  const assign = profile.role === 'owner' || profile.role === 'dm'
+  const logsWork = profile.role === 'tech' || profile.role === 'owner'
+  const techs = org.people.filter((p) => p.role === 'tech' || p.role === 'owner')
+
+  async function update(change: Partial<Repair>) {
+    setError(null)
+    const { error } = await supabase.from('repairs').update(change).eq('id', repair!.id)
+    if (error) setError(error.message)
+    await load()
+  }
+
+  return (
+    <section className="narrow">
+      <p>
+        <Link to="/repairs" className="link">
+          ← All repairs
+        </Link>
+      </p>
+      <PageHead title={itemLabel(repair.item, repair.other_item)} sub={`${org.storeName(repair.store_id)} · reported ${ago(repair.created_at)} by ${org.personName(repair.reported_by) || 'someone'}`}>
+        <span className={`pill st-${repair.status}`}>{STATUS[repair.status]}</span>
+      </PageHead>
+
+      <div className="card">
+        <p className={`urg urg-${repair.urgency}`}>{URGENCY[repair.urgency]}</p>
+        <p className="problem">{repair.problem}</p>
+        {photos.length > 0 && (
+          <div className="photos">
+            {photos.map((u) => (
+              <a key={u} href={u} target="_blank" rel="noreferrer">
+                <img src={u} alt="Photo of the problem" />
+              </a>
+            ))}
+          </div>
+        )}
+        <p className="muted">Assigned to: {org.personName(repair.tech_id) || 'nobody yet'}</p>
+        {repair.plan && (
+          <p>
+            <strong>Plan:</strong> {repair.plan}
+          </p>
+        )}
+      </div>
+
+      {manage && (
+        <div className="card form">
+          <h2>Update</h2>
+          <div className="steps">
+            {repair.status === 'new' && (
+              <button type="button" onClick={() => update({ status: 'ack' })}>
+                Acknowledge
+              </button>
+            )}
+            {repair.status !== 'fixed' ? (
+              <button type="button" className="secondary" onClick={() => update({ status: 'fixed' })}>
+                Mark fixed
+              </button>
+            ) : (
+              <button type="button" className="secondary" onClick={() => update({ status: 'ack' })}>
+                Reopen
+              </button>
+            )}
+          </div>
+          {repair.status !== 'fixed' && (
+            <label>
+              Plan to fix it
+              <textarea rows={2} value={plan} onChange={(e) => setPlan(e.target.value)} placeholder="Ordering a new pump, there Thursday morning" />
+              <button type="button" className="secondary" disabled={!plan.trim() || plan === repair.plan} onClick={() => update({ plan: plan.trim(), status: 'planned' })}>
+                Save plan
+              </button>
+            </label>
+          )}
+          {assign && (
+            <label>
+              Assigned to
+              <select value={repair.tech_id ?? ''} onChange={(e) => update({ tech_id: e.target.value || null })}>
+                <option value="">Nobody</option>
+                {techs.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {error && <p className="error">{error}</p>}
+        </div>
+      )}
+
+      {logsWork && <WorkLog repair={repair} work={work} onSaved={load} personName={org.personName} />}
+
+      <div className="card">
+        <h2>History</h2>
+        <ul className="history">
+          {events.map((e) => (
+            <li key={e.id}>
+              <span>{e.what}</span>
+              <span className="muted">
+                {org.personName(e.by)} · {new Date(e.at).toLocaleString()}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+function WorkLog({ repair, work, onSaved, personName }: { repair: Repair; work: Work[]; onSaved: () => void; personName: (id: string) => string }) {
+  const { profile } = useAuth()
+  const [hours, setHours] = useState('')
+  const [receipts, setReceipts] = useState('')
+  const [note, setNote] = useState('')
+  const [files, setFiles] = useState<File[]>([])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function add(e: FormEvent) {
+    e.preventDefault()
+    const h = Number(hours || 0)
+    const r = Number(receipts || 0)
+    if (!(h > 0 || r > 0)) return setError('Add hours or a receipt amount.')
+    setBusy(true)
+    setError(null)
+    try {
+      const receipt_paths = await uploadPhotos('receipts', profile!.id, files)
+      const { error } = await supabase
+        .from('repair_work')
+        .insert({ repair_id: repair.id, tech_id: profile!.id, hours: h, receipts: r, note: note.trim() || null, receipt_paths })
+      if (error) throw error
+      setHours('')
+      setReceipts('')
+      setNote('')
+      setFiles([])
+      onSaved()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save.')
+    }
+    setBusy(false)
+  }
+
+  async function remove(w: Work) {
+    await supabase.from('repair_work').delete().eq('id', w.id)
+    onSaved()
+  }
+
+  const totalH = work.reduce((s, w) => s + Number(w.hours), 0)
+  const totalR = work.reduce((s, w) => s + Number(w.receipts), 0)
+
+  return (
+    <div className="card form">
+      <h2>Hours and receipts</h2>
+      {work.length > 0 && (
+        <ul className="history">
+          {work.map((w) => (
+            <li key={w.id}>
+              <span>
+                {w.work_date} · {Number(w.hours)} hr{Number(w.receipts) > 0 && ` · ${money(Number(w.receipts))}`}
+                {w.note && ` · ${w.note}`}
+                {w.payment_id ? ' · paid' : ''}
+              </span>
+              <span className="muted">
+                {personName(w.tech_id)}
+                {!w.payment_id && (w.tech_id === profile?.id || profile?.role === 'owner') && (
+                  <button type="button" className="link" onClick={() => remove(w)}>
+                    Remove
+                  </button>
+                )}
+              </span>
+            </li>
+          ))}
+          <li>
+            <strong>
+              Total: {totalH} hr · {money(totalR)} receipts
+            </strong>
+          </li>
+        </ul>
+      )}
+      {repair.status !== 'new' && (
+        <form onSubmit={add} className="inline-form">
+          <label>
+            Hours
+            <input type="number" min="0" step="0.25" inputMode="decimal" value={hours} onChange={(e) => setHours(e.target.value)} />
+          </label>
+          <label>
+            Receipts $
+            <input type="number" min="0" step="0.01" inputMode="decimal" value={receipts} onChange={(e) => setReceipts(e.target.value)} />
+          </label>
+          <label className="wide">
+            Note
+            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Parts from Home Depot" />
+          </label>
+          <label className="wide">
+            Receipt photos
+            <input type="file" accept="image/*,application/pdf" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 4))} />
+          </label>
+          {error && <p className="error wide">{error}</p>}
+          <button type="submit" disabled={busy} className="wide">
+            {busy ? 'Saving…' : 'Log it'}
+          </button>
+        </form>
+      )}
+      {repair.status === 'new' && <p className="muted">Acknowledge the repair first, then log time and receipts.</p>}
+    </div>
+  )
+}

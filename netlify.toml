@@ -1,0 +1,23 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Public values only. The publishable key is designed to be visible in the browser;
+# row-level security in the database is what protects the data.
+[build.environment]
+  VITE_SUPABASE_URL = "https://zgivkipogqyozdsooccj.supabase.co"
+  VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_bPE_bts4-AzHNhQo1bvdMw_FsWkDAsQ"
+
+# Single-page app: send every path to index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Robots-Tag = "noindex, nofollow"
