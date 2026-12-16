@@ -1,0 +1,30 @@
+/* Training module. Uses the shared tokens in src/index.css. */
+.training-tabs { margin-bottom: 18px; flex-wrap: wrap; }
+.training-tabs a { color: var(--muted); padding: 7px 16px; border-radius: 999px; text-decoration: none; font-weight: 700; }
+.training-tabs a.active { background: var(--red); color: #fff; }
+
+.pill.ts-todo { background: #f1e7e0; color: var(--muted); }
+.pill.ts-waiting { background: #fff2d9; color: var(--warn); }
+.pill.ts-done { background: #e3f3e8; color: var(--ok); }
+
+.path-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.path-bar { margin: 10px 0 6px; }
+.path-bar .bar { height: 10px; }
+.path-bar .bar span { background: var(--ok); }
+
+.lesson-body { font-size: 1.02rem; line-height: 1.55; }
+.lesson-body p { margin: 0 0 12px; white-space: pre-wrap; }
+.lesson-body ol, .lesson-body ul { margin: 0 0 12px; padding-left: 22px; }
+.lesson-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+
+.grid-wrap { overflow-x: auto; }
+.progress-grid { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+.progress-grid th, .progress-grid td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.progress-grid th { color: var(--muted); font-weight: 700; font-size: 0.8rem; }
+.progress-grid td.pct { min-width: 120px; }
+.mini-bar { display: flex; align-items: center; gap: 8px; }
+.mini-bar .bar { flex: 1; height: 8px; min-width: 60px; }
+.mini-bar .bar span { background: var(--ok); }
+.check-row { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.check-row input { width: auto; margin: 0; }
+.role-picks { display: flex; gap: 14px; flex-wrap: wrap; }
