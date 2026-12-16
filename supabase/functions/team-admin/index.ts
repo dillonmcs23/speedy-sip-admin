@@ -7,7 +7,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.118.0'
 
 const ROLES = ['owner', 'dm', 'gm', 'shift_lead', 'team_member', 'tech']
 const PIN = /^\d{6}$/
-const APP_ORIGINS = (Deno.env.get('APP_ORIGINS') ?? 'https://speedy-sip.netlify.app,http://localhost:5173').split(',')
+const APP_ORIGINS = (Deno.env.get('APP_ORIGINS') ?? 'https://speedy-sip-admin.netlify.app,http://localhost:5173').split(',')
 
 function corsFor(req: Request) {
   const origin = req.headers.get('Origin') ?? ''
