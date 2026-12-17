@@ -5,7 +5,7 @@ as TCC Admin: React + TypeScript + Vite, hosted on Netlify, Supabase for
 sign-in, data and photos. Speedy Sip, LLC proprietary and confidential.
 
 - Supabase project: `speedy-sip-admin` (`zgivkipogqyozdsooccj`, us-west-1, TCC org)
-- Netlify builds `main` with `npm run build` and publishes `dist` (see `netlify.toml`)
+- Netlify (production branch `main`) builds with `npm run build` and publishes `dist` (see `netlify.toml`)
 - Local: `cp .env.example .env.local && npm install && npm run dev`
 
 ## Sign-in and roles
