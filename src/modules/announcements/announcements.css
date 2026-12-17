@@ -1,0 +1,19 @@
+/* Announcements module. Uses the shared card, list, row and pill styles. */
+.ann-unread { width: 10px; height: 10px; border-radius: 50%; background: var(--red); flex: none; }
+.ann-read { width: 10px; height: 10px; flex: none; }
+.row.ann-row { justify-content: flex-start; flex-wrap: nowrap; }
+.row.ann-row .row-main { min-width: 0; }
+.row.ann-row strong { overflow-wrap: anywhere; }
+.pill.pr-important { background: #fff2d9; color: var(--warn); }
+.pill.pr-urgent { background: var(--red); color: #fff; }
+.pill.ok { background: #e3f3e8; color: var(--ok); }
+.ann-body { font-size: 1.05rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ann-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.ann-ack { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.ann-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 12px; }
+.ann-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ann-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 6px 0 2px; }
+.ann-bar span { display: block; height: 100%; background: var(--ok); }
+@media (max-width: 560px) {
+  .ann-two { grid-template-columns: 1fr; }
+}
