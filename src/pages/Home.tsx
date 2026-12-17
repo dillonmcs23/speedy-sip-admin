@@ -6,7 +6,6 @@ import { areasFor } from '../lib/roles'
 import { AREA_INFO } from '../lib/areas'
 import { iconFor, labelFor, pathFor } from '../lib/paths'
 import Icon from '../components/Icon'
-import PageHead from '../components/PageHead'
 
 export default function Home() {
   const { profile } = useAuth()
@@ -28,16 +27,27 @@ export default function Home() {
 
   return (
     <section>
-      <PageHead title={`Hi ${first}`} sub="Here's what needs you today." />
-      {open && (
-        <Link to="/repairs" className={`card stat ${open.down ? 'alert' : ''}`}>
-          <strong>{open.total}</strong> open {open.total === 1 ? 'repair' : 'repairs'}
-          {open.down > 0 && <span> · {open.down} with equipment down</span>}
+      <div className="hero">
+        <div className="hero-text">
+          <p className="hero-kicker">{greeting()}</p>
+          <h1>Hi {first}</h1>
+          <p>Here's what needs you today.</p>
+        </div>
+        <div className="hero-stats">
+          <Link to="/repairs" className={`hero-stat ${open?.down ? 'alert' : ''}`}>
+            <strong>{open ? open.total : '–'}</strong>
+            <span>open {open?.total === 1 ? 'repair' : 'repairs'}</span>
+          </Link>
+          <Link to="/repairs" className={`hero-stat ${open?.down ? 'alert' : ''}`}>
+            <strong>{open ? open.down : '–'}</strong>
+            <span>equipment down</span>
+          </Link>
+        </div>
+        <Link to="/repairs/new" className="button hero-cta">
+          <Icon name="repairs" /> Report something broken
         </Link>
-      )}
-      <Link to="/repairs/new" className="button big">
-        <Icon name="repairs" /> Report something broken
-      </Link>
+      </div>
+      <h2 className="section-title">Your tools</h2>
       <div className="tiles">
         {tiles.map((k) => (
           <Link key={k} to={`/${pathFor(k)}`} className="tile">
@@ -49,4 +59,9 @@ export default function Home() {
       </div>
     </section>
   )
+}
+
+function greeting() {
+  const h = new Date().getHours()
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
 }
