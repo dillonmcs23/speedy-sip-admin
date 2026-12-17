@@ -3,7 +3,7 @@ import { supabase } from './supabase'
 import type { AppRole } from './roles'
 
 export type District = { id: string; name: string; sort: number; tech_id: string | null }
-export type Store = { id: string; name: string; district_id: string; open: boolean; address: string | null; sort: number; active: boolean }
+export type Store = { id: string; name: string; district_id: string; open: boolean; address: string | null; sort: number; active: boolean; report_token?: string }
 export type Person = { id: string; name: string; role: AppRole }
 
 // Districts, stores and everyone's names. Small tables, so load them whole.
@@ -16,7 +16,7 @@ export function useOrg() {
   const reload = useCallback(async () => {
     const [d, s, p] = await Promise.all([
       supabase.from('districts').select('id, name, sort, tech_id').order('sort'),
-      supabase.from('stores').select('id, name, district_id, open, address, sort, active').order('sort'),
+      supabase.from('stores').select('id, name, district_id, open, address, sort, active, report_token').order('sort'),
       supabase.rpc('team_names'),
     ])
     setDistricts((d.data ?? []) as District[])

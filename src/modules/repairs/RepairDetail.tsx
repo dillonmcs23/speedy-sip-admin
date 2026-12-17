@@ -61,7 +61,7 @@ export default function RepairDetail() {
           ← All repairs
         </Link>
       </p>
-      <PageHead title={itemLabel(repair.item, repair.other_item)} sub={`${org.storeName(repair.store_id)} · reported ${ago(repair.created_at)} by ${org.personName(repair.reported_by) || 'someone'}`}>
+      <PageHead title={itemLabel(repair.item, repair.other_item)} sub={`${org.storeName(repair.store_id)} · reported ${ago(repair.created_at)} by ${org.personName(repair.reported_by) || repair.reporter_name || 'someone'}${repair.via_qr ? ' (store QR code)' : ''}`}>
         <span className={`pill st-${repair.status}`}>{STATUS[repair.status]}</span>
       </PageHead>
 

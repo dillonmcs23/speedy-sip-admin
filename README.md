@@ -77,7 +77,9 @@ Checklists, Schedule & labor, Inventory, Training, Announcements, Store numbers.
 
 ## Repairs
 
-Store QR codes open `/repairs/new?store=<id>`. Flow: `new` → `ack` → `planned` → `fixed`.
+Store QR codes open `/r/<stores.report_token>`, a public form (no sign-in) that posts to the
+`report-repair` edge function (token check, honeypot, 10 an hour per IP). Signed-in people use
+`/repairs/new`. Flow: `new` → `ack` → `planned` → `fixed`.
 New repairs go to `districts.tech_id`. Techs log hours and receipts in `repair_work`;
 owners record payments with `public.record_payment(tech)`, which marks the lines paid.
 Repair spend for a store = sum over `repair_work` joined to `repairs` of

@@ -223,3 +223,11 @@ label.choice input { width: 18px; height: 18px; }
   .tile { padding: 14px; }
   .tile span { font-size: 0.8rem; line-height: 1.3; }
 }
+
+/* Public QR report page */
+.qr-page { max-width: 560px; margin: 0 auto; padding: 16px; }
+.qr-head { display: flex; gap: 14px; align-items: center; margin: 8px 0 16px; }
+.qr-head img { width: 72px; }
+.qr-head h1 { margin: 0; }
+.qr-head p { margin: 2px 0 0; font-weight: 700; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }

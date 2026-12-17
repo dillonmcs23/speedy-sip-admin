@@ -17,6 +17,7 @@ import Team from './pages/Team'
 import Stores from './pages/Stores'
 import ComingSoon from './pages/ComingSoon'
 import AuthShell from './components/AuthShell'
+import QrReport from './pages/QrReport'
 
 // Core pages. Everything else comes from src/modules/*/module.tsx.
 const CORE: Record<string, ReactNode> = {
@@ -74,9 +75,18 @@ function Gate() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Gate />
-      </AuthProvider>
+      <Routes>
+        {/* Store QR codes: anyone can report a repair, no sign-in. */}
+        <Route path="/r/:token" element={<QrReport />} />
+        <Route
+          path="*"
+          element={
+            <AuthProvider>
+              <Gate />
+            </AuthProvider>
+          }
+        />
+      </Routes>
     </BrowserRouter>
   )
 }
