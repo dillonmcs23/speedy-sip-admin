@@ -4,6 +4,7 @@ import Scoreboard from './Scoreboard'
 import StoreDetail from './StoreDetail'
 import EnterNumbers from './EnterNumbers'
 import Goals from './Goals'
+import Financials from './Financials'
 import './numbers.css'
 
 // Store numbers: weekly sales, labor and repair spend per store, rolled up
@@ -21,6 +22,7 @@ export default function Numbers() {
           Scoreboard
         </NavLink>
         {canEnter && <NavLink to="/numbers/enter">Enter numbers</NavLink>}
+        {owner && <NavLink to="/numbers/financials">Financials</NavLink>}
         {owner && <NavLink to="/numbers/goals">Goals</NavLink>}
       </nav>
       <Routes>
@@ -28,6 +30,7 @@ export default function Numbers() {
         <Route path="store/:id" element={<StoreDetail />} />
         {canEnter && <Route path="enter" element={<EnterNumbers />} />}
         {owner && <Route path="goals" element={<Goals />} />}
+        {owner && <Route path="financials" element={<Financials />} />}
       </Routes>
       <p className="fineprint">Speedy Sip, LLC proprietary and confidential.</p>
     </>

@@ -257,7 +257,15 @@ function dateText(s: string | undefined): string | null {
 export function matchStore(stores: Store[], text: string): Store | undefined {
   const norm = (s: string) => s.toLowerCase().replace(/^swig\s+/, '').replace(/[^a-z0-9]/g, '')
   const want = norm(text)
-  return stores.find((s) => s.id === text.trim().toLowerCase() || norm(s.name) === want || norm(s.id) === want)
+  if (!want) return undefined
+  const exact = stores.find((s) => s.id === text.trim().toLowerCase() || norm(s.name) === want || norm(s.id) === want)
+  if (exact) return exact
+  // "Ten Mile Road" for "Swig Ten Mile": accept a one-sided prefix if only one store fits.
+  const near = stores.filter((s) => {
+    const n = norm(s.name)
+    return n.length >= 4 && (want.startsWith(n) || n.startsWith(want))
+  })
+  return near.length === 1 ? near[0] : undefined
 }
 
 export function parseCsv(text: string, stores: Store[]): { lines: CsvLine[]; headerProblem: string | null } {
