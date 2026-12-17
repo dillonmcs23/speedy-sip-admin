@@ -444,103 +444,157 @@ a { color: var(--color-primary); }
 }
 
 /* =====================================================================
- * Ink theme: dark, glassy chrome with Swig red as the only accent.
- * Content stays on a light canvas so every module page reads cleanly.
+ * Soda shop theme, modeled on swig.com (cream, Swig red, burgundy,
+ * teal, chunky serif headlines) with MiNT-style floating rounded bars,
+ * big type and pill buttons.
  * ===================================================================== */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/fraunces-latin-full-normal.woff2') format('woff2-variations');
+}
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; font-display: swap; src: url('./fonts/barlow-condensed-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-display: swap; src: url('./fonts/barlow-condensed-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 800; font-display: swap; src: url('./fonts/barlow-condensed-latin-800-normal.woff2') format('woff2'); }
+
 :root {
-  --ink-900: #0c0c0f;
-  --ink-800: #141418;
-  --ink-700: #1c1c22;
-  --ink-600: #2a2a32;
-  --ink-line: rgb(255 255 255 / 0.08);
-  --ink-text: #f4f4f6;
-  --ink-muted: #9b9ba6;
-  --red-grad: linear-gradient(135deg, #e3263f 0%, #cc1a33 55%, #a3142a 100%);
-  --red-glow: 0 6px 20px rgb(204 26 51 / 0.35);
-  --color-bg: #f3f3f5;
-  --color-border: #e6e6ea;
-  --radius-md: 16px;
-  --shadow-card: 0 1px 0 rgb(0 0 0 / 0.02), 0 1px 3px rgb(16 16 20 / 0.05), 0 8px 24px rgb(16 16 20 / 0.04);
-  /* Status colors kept inside the brand family */
-  --status-reported: #cc1a33;
-  --status-reported-bg: #fdecef;
+  --swig-cream: #f8f0e4;
+  --cream-2: #f2e6d4;
+  --cream-line: #e8dac4;
+  --swig-red-web: #d9323f;
+  --teal: #00879a;
+  --teal-50: #e3f3f4;
+  --wine: #4a1119;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-label: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --color-bg: var(--swig-cream);
+  --color-text: var(--wine);
+  --color-text-muted: #7d5d58;
+  --color-border: var(--cream-line);
+  --radius-md: 22px;
+  --shadow-card: 0 1px 2px rgb(74 17 25 / 0.05), 0 10px 28px rgb(74 17 25 / 0.06);
+  --red-soft-shadow: 0 8px 22px rgb(217 50 63 / 0.3);
+  --status-reported: #d9323f;
+  --status-reported-bg: #fde8e9;
   --status-acknowledged: #7a232e;
-  --status-acknowledged-bg: #f5e9eb;
-  --status-planned: #2a2a32;
-  --status-planned-bg: #ececf0;
-  --status-fixed: #17724a;
-  --status-fixed-bg: #e7f4ed;
+  --status-acknowledged-bg: #f3e2e1;
+  --status-planned: #00707f;
+  --status-planned-bg: #e3f3f4;
+  --status-fixed: #1d6b46;
+  --status-fixed-bg: #e2f1e8;
 }
 
-h1, h2, h3 { letter-spacing: -0.02em; }
+body { background: var(--swig-cream); color: var(--wine); }
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variation-settings: 'SOFT' 100, 'WONK' 0, 'opsz' 72;
+  letter-spacing: -0.01em;
+}
 
-/* Top bar */
+/* Floating top bar in Swig red */
 .ss-topbar {
-  background: rgb(12 12 15 / 0.92);
-  backdrop-filter: saturate(160%) blur(14px);
-  -webkit-backdrop-filter: saturate(160%) blur(14px);
-  border-bottom: 1px solid var(--ink-line);
-  box-shadow: none;
+  top: 10px;
+  margin: 10px 12px 0;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--swig-red-web);
+  border: 0;
+  box-shadow: 0 10px 26px rgb(122 35 46 / 0.28);
+  padding-top: 0;
 }
-.ss-topbar::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent 0%, var(--swig-red) 20%, #ff4d63 50%, var(--swig-red) 80%, transparent 100%);
-  opacity: 0.9;
+.ss-brand img { width: 44px; height: 44px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.2)); }
+.ss-brand-name {
+  font-family: var(--font-label);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  color: #fff;
+  line-height: 1;
 }
-.ss-brand-name { color: var(--white); letter-spacing: 0.06em; font-size: var(--text-md); }
-.ss-brand-sub { color: var(--ink-muted); letter-spacing: 0.02em; }
-.ss-me-text strong { color: var(--ink-text); }
-.ss-me-text span { color: var(--ink-muted); }
-.ss-avatar { background: var(--red-grad); box-shadow: 0 0 0 2px var(--ink-900), 0 0 0 3px rgb(204 26 51 / 0.6); }
-.ss-icon-btn { color: var(--ink-muted); }
-.ss-icon-btn:hover { background: var(--ink-700); color: var(--white); }
-.ss-role-chip { background: var(--ink-700); color: var(--ink-text); }
+.ss-brand-sub { font-family: var(--font-label); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: rgb(255 255 255 / 0.8); margin-top: 2px; }
+.ss-avatar { background: var(--swig-cream); color: var(--swig-red-web); box-shadow: none; font-family: var(--font-label); font-size: 1.1rem; }
+.ss-me-text strong { color: #fff; }
+.ss-me-text span { color: rgb(255 255 255 / 0.8); }
+.ss-icon-btn { color: rgb(255 255 255 / 0.85); }
+.ss-icon-btn:hover { background: rgb(255 255 255 / 0.15); color: #fff; }
+.ss-role-chip { background: rgb(255 255 255 / 0.18); color: #fff; }
 
-/* Sidebar */
+/* Sidebar: cream card under the floating bar */
 @media (min-width: 900px) {
+  .ss-topbar { margin: 14px 18px 0; top: 14px; }
   .ss-sidebar {
-    background: var(--ink-800);
-    border-right: 1px solid var(--ink-line);
-    padding: var(--space-4) var(--space-3);
-    gap: 2px;
+    top: calc(var(--topbar-h) + 30px);
+    height: auto;
+    max-height: calc(100dvh - var(--topbar-h) - 50px);
+    margin: 18px 0 18px 18px;
+    border-radius: 22px;
+    background: #fffaf3;
+    border: 1px solid var(--cream-line);
+    box-shadow: var(--shadow-card);
+    padding: 12px;
+    align-self: flex-start;
   }
 }
-.ss-sidebar .ss-navlink { color: #c9c9d1; font-weight: 600; }
-.ss-sidebar .ss-navlink svg { color: var(--ink-muted); }
-.ss-sidebar .ss-navlink:hover { background: var(--ink-700); color: var(--white); }
+.ss-navlink {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 1.12rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--wine);
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+.ss-navlink svg { color: var(--swig-red-web); }
+.ss-navlink:hover { background: var(--cream-2); }
 .ss-navlink[aria-current='page'],
-.ss-navlink.active,
-.ss-sidebar .ss-navlink.active {
-  background: var(--red-grad);
-  color: var(--white);
-  box-shadow: var(--red-glow);
+.ss-navlink.active {
+  background: var(--swig-red-web);
+  color: #fff;
+  box-shadow: var(--red-soft-shadow);
 }
-.ss-navlink.active svg { color: var(--white); }
+.ss-navlink.active svg { color: #fff; }
 
-/* Phone tab bar and More sheet */
+/* Floating pill tab bar on phones */
 .ss-tabbar {
-  background: rgb(12 12 15 / 0.94);
-  backdrop-filter: saturate(160%) blur(14px);
-  -webkit-backdrop-filter: saturate(160%) blur(14px);
-  border-top: 1px solid var(--ink-line);
+  left: 12px;
+  right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  height: var(--tabbar-h);
+  padding: 6px;
+  gap: 4px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--wine);
+  box-shadow: 0 12px 30px rgb(74 17 25 / 0.35);
 }
-.ss-tab { color: var(--ink-muted); }
+.ss-tab {
+  border-radius: 999px;
+  color: rgb(248 240 228 / 0.7);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.ss-tab svg { width: 22px; height: 22px; }
 .ss-tab.active,
-.ss-tab[aria-current='page'] { color: var(--white); }
-.ss-tab.active svg { color: #ff4d63; filter: drop-shadow(0 0 6px rgb(255 77 99 / 0.6)); }
-.ss-tab.active::before { background: var(--swig-red); }
-.ss-sheet { background: var(--ink-800); border-top: 1px solid var(--ink-line); }
-.ss-sheet .ss-navlink { color: #c9c9d1; }
-.ss-sheet .ss-navlink:hover { background: var(--ink-700); }
+.ss-tab[aria-current='page'] { background: var(--swig-red-web); color: #fff; }
+.ss-tab.active::before { display: none; }
+.ss-sheet { background: var(--swig-cream); border-radius: 28px 28px 0 0; }
+.ss-sheet .ss-navlink { font-size: 0.95rem; }
+.ss-main { padding-bottom: calc(var(--tabbar-h) + 40px + env(safe-area-inset-bottom)); }
 
-/* Buttons */
-.ss-btn-primary { background: var(--red-grad); box-shadow: var(--red-glow); }
-.ss-btn-primary:hover:not(:disabled) { background: var(--red-grad); filter: brightness(1.06); }
-.ss-btn-dark { background: var(--ink-800); }
-
-.ss-footer { border-top-color: var(--color-border); color: #8a8a94; }
+/* Buttons: pills with condensed uppercase labels */
+.ss-btn { font-family: var(--font-label); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; font-size: 1.05rem; }
+.ss-btn-primary { background: var(--swig-red-web); box-shadow: var(--red-soft-shadow); }
+.ss-btn-primary:hover:not(:disabled) { background: #c42a36; }
+.ss-btn-secondary { color: var(--swig-red-web); border-color: var(--swig-red-web); background: transparent; }
+.ss-btn-dark { background: var(--wine); }
+.ss-card { border-color: var(--cream-line); border-radius: var(--radius-md); }
+.ss-input, .ss-select, .ss-textarea { border-color: var(--cream-line); border-radius: 14px; }
+.ss-footer { border-top-color: var(--cream-line); color: var(--color-text-muted); }
+.ss-footer strong { color: var(--wine); }

@@ -44,7 +44,7 @@ export default function Home() {
           </Link>
         </div>
         <Link to="/repairs/new" className="button hero-cta">
-          <Icon name="repairs" /> Report something broken
+          Report something broken <Icon name="arrow" />
         </Link>
       </div>
       <h2 className="section-title">Your tools</h2>
