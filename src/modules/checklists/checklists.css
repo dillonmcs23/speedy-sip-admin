@@ -1,0 +1,60 @@
+/* Checklists module. Uses the shared tokens in src/index.css. */
+.cl-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.cl-card { display: grid; gap: 10px; text-decoration: none; color: var(--ink); margin: 0; }
+.cl-card.cl-late, .cl-card.cl-missed { border-color: var(--red); }
+
+.pill.cl-pill-todo { background: #f1e7e0; color: var(--burgundy); }
+.pill.cl-pill-started { background: #fff2d9; color: var(--warn); }
+.pill.cl-pill-done { background: #e6eefc; color: #2852a8; }
+.pill.cl-pill-signed { background: #e3f3e8; color: var(--ok); }
+.pill.cl-pill-late, .pill.cl-pill-missed { background: var(--red); color: #fff; }
+
+.cl-board-wrap { overflow-x: auto; padding: 8px; }
+.cl-board { border-collapse: collapse; width: 100%; min-width: 520px; }
+.cl-board th, .cl-board td { padding: 8px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cl-board thead th { font-size: 0.85rem; color: var(--muted); }
+.cl-board tbody th { font-weight: 700; white-space: nowrap; }
+.cl-cell { display: grid; gap: 2px; padding: 6px 10px; border-radius: 10px; text-decoration: none; font-size: 0.82rem; margin-bottom: 4px; }
+.cl-cell.cl-pill-todo { background: #f6efe9; color: var(--burgundy); }
+.cl-cell.cl-pill-started { background: #fff2d9; color: var(--warn); }
+.cl-cell.cl-pill-done { background: #e6eefc; color: #2852a8; }
+.cl-cell.cl-pill-signed { background: #e3f3e8; color: var(--ok); }
+.cl-cell.cl-pill-late, .cl-cell.cl-pill-missed { background: var(--red); color: #fff; }
+
+.cl-tasks { list-style: none; margin: 0 0 16px; padding: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+.cl-task { display: flex; gap: 14px; align-items: flex-start; padding: 14px; }
+.cl-task + .cl-task { border-top: 1px solid var(--line); }
+.cl-task.is-done .cl-task-label { color: var(--muted); }
+.cl-task.is-bad { background: #fff3f4; }
+.cl-check {
+  flex: none; width: 36px; height: 36px; padding: 0; border-radius: 10px;
+  border: 2px solid var(--line); background: #fff; color: #fff;
+  display: inline-grid; place-content: center;
+}
+.cl-check[aria-pressed='true'], .cl-task.is-done span.cl-check { background: var(--ok); border-color: var(--ok); }
+.cl-task-main { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.cl-task-label { font-weight: 600; font-size: 1.02rem; }
+.cl-note { white-space: pre-wrap; }
+.cl-input { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+.cl-input input { margin: 0; max-width: 220px; }
+
+.cl-rate-head { display: grid; grid-template-columns: 180px 1fr 170px; gap: 10px; padding: 0 0 6px; }
+.bar-row.cl-rate { grid-template-columns: 180px 1fr 170px; padding: 8px 0; border-radius: 8px; }
+.bar-row.cl-rate[aria-pressed='true'] { background: #fbf1ec; }
+.cl-day { display: flex; gap: 6px; flex-wrap: wrap; }
+.cl-day .pill { text-decoration: none; }
+
+.cl-days { display: flex; gap: 14px; flex-wrap: wrap; }
+.cl-edit-tasks { list-style: none; padding: 0; margin: 0 0 12px; }
+.cl-edit-tasks li { display: grid; gap: 8px; margin-bottom: 10px; }
+.cl-edit-tasks input, .cl-edit-tasks select { margin: 0; }
+.cl-edit-row { display: flex; gap: 8px; }
+.cl-edit-row select { width: 140px; flex: none; }
+.cl-edit-actions { justify-content: space-between; align-items: center; }
+.cl-save { display: flex; gap: 16px; align-items: center; margin: 18px 0 8px; }
+
+@media (max-width: 600px) {
+  .cl-rate-head, .bar-row.cl-rate { grid-template-columns: 110px 1fr 120px; }
+  .cl-edit-row { flex-wrap: wrap; }
+  .cl-edit-row select { width: 100%; }
+}
