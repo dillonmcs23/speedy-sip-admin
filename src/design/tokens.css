@@ -156,6 +156,7 @@ a { color: var(--color-primary); }
   padding-top: env(safe-area-inset-top);
   background: var(--white);
   border-bottom: 3px solid var(--swig-red);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.04);
 }
 .ss-brand {
   display: flex;
@@ -198,7 +199,7 @@ a { color: var(--color-primary); }
 .ss-main {
   flex: 1;
   min-width: 0;
-  padding: var(--space-4);
+  padding: var(--space-4) var(--space-4) 0;
   padding-bottom: calc(var(--tabbar-h) + var(--space-5) + env(safe-area-inset-bottom));
 }
 .ss-main-inner { max-width: var(--content-max); margin: 0 auto; }
@@ -237,8 +238,19 @@ a { color: var(--color-primary); }
   cursor: pointer;
 }
 .ss-tab svg { width: 24px; height: 24px; }
+.ss-tab { position: relative; }
 .ss-tab[aria-current='page'],
 .ss-tab.active { color: var(--swig-red); }
+.ss-tab.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 30%;
+  right: 30%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--swig-red);
+}
 
 /* "More" sheet */
 .ss-sheet-backdrop {
@@ -278,9 +290,11 @@ a { color: var(--color-primary); }
 .ss-navlink:hover { background: var(--gray-50); }
 .ss-navlink[aria-current='page'],
 .ss-navlink.active {
-  background: var(--swig-red-50);
-  color: var(--swig-red);
+  background: var(--swig-red);
+  color: var(--white);
+  box-shadow: 0 4px 12px rgb(204 26 51 / 0.25);
 }
+.ss-sheet .ss-navlink.active { box-shadow: none; }
 .ss-nav-group {
   margin: var(--space-4) var(--space-3) var(--space-1);
   font-size: var(--text-xs);
@@ -428,3 +442,105 @@ a { color: var(--color-primary); }
   font-weight: 700;
   color: var(--gray-800);
 }
+
+/* =====================================================================
+ * Ink theme: dark, glassy chrome with Swig red as the only accent.
+ * Content stays on a light canvas so every module page reads cleanly.
+ * ===================================================================== */
+:root {
+  --ink-900: #0c0c0f;
+  --ink-800: #141418;
+  --ink-700: #1c1c22;
+  --ink-600: #2a2a32;
+  --ink-line: rgb(255 255 255 / 0.08);
+  --ink-text: #f4f4f6;
+  --ink-muted: #9b9ba6;
+  --red-grad: linear-gradient(135deg, #e3263f 0%, #cc1a33 55%, #a3142a 100%);
+  --red-glow: 0 6px 20px rgb(204 26 51 / 0.35);
+  --color-bg: #f3f3f5;
+  --color-border: #e6e6ea;
+  --radius-md: 16px;
+  --shadow-card: 0 1px 0 rgb(0 0 0 / 0.02), 0 1px 3px rgb(16 16 20 / 0.05), 0 8px 24px rgb(16 16 20 / 0.04);
+  /* Status colors kept inside the brand family */
+  --status-reported: #cc1a33;
+  --status-reported-bg: #fdecef;
+  --status-acknowledged: #7a232e;
+  --status-acknowledged-bg: #f5e9eb;
+  --status-planned: #2a2a32;
+  --status-planned-bg: #ececf0;
+  --status-fixed: #17724a;
+  --status-fixed-bg: #e7f4ed;
+}
+
+h1, h2, h3 { letter-spacing: -0.02em; }
+
+/* Top bar */
+.ss-topbar {
+  background: rgb(12 12 15 / 0.92);
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  border-bottom: 1px solid var(--ink-line);
+  box-shadow: none;
+}
+.ss-topbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--swig-red) 20%, #ff4d63 50%, var(--swig-red) 80%, transparent 100%);
+  opacity: 0.9;
+}
+.ss-brand-name { color: var(--white); letter-spacing: 0.06em; font-size: var(--text-md); }
+.ss-brand-sub { color: var(--ink-muted); letter-spacing: 0.02em; }
+.ss-me-text strong { color: var(--ink-text); }
+.ss-me-text span { color: var(--ink-muted); }
+.ss-avatar { background: var(--red-grad); box-shadow: 0 0 0 2px var(--ink-900), 0 0 0 3px rgb(204 26 51 / 0.6); }
+.ss-icon-btn { color: var(--ink-muted); }
+.ss-icon-btn:hover { background: var(--ink-700); color: var(--white); }
+.ss-role-chip { background: var(--ink-700); color: var(--ink-text); }
+
+/* Sidebar */
+@media (min-width: 900px) {
+  .ss-sidebar {
+    background: var(--ink-800);
+    border-right: 1px solid var(--ink-line);
+    padding: var(--space-4) var(--space-3);
+    gap: 2px;
+  }
+}
+.ss-sidebar .ss-navlink { color: #c9c9d1; font-weight: 600; }
+.ss-sidebar .ss-navlink svg { color: var(--ink-muted); }
+.ss-sidebar .ss-navlink:hover { background: var(--ink-700); color: var(--white); }
+.ss-navlink[aria-current='page'],
+.ss-navlink.active,
+.ss-sidebar .ss-navlink.active {
+  background: var(--red-grad);
+  color: var(--white);
+  box-shadow: var(--red-glow);
+}
+.ss-navlink.active svg { color: var(--white); }
+
+/* Phone tab bar and More sheet */
+.ss-tabbar {
+  background: rgb(12 12 15 / 0.94);
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  border-top: 1px solid var(--ink-line);
+}
+.ss-tab { color: var(--ink-muted); }
+.ss-tab.active,
+.ss-tab[aria-current='page'] { color: var(--white); }
+.ss-tab.active svg { color: #ff4d63; filter: drop-shadow(0 0 6px rgb(255 77 99 / 0.6)); }
+.ss-tab.active::before { background: var(--swig-red); }
+.ss-sheet { background: var(--ink-800); border-top: 1px solid var(--ink-line); }
+.ss-sheet .ss-navlink { color: #c9c9d1; }
+.ss-sheet .ss-navlink:hover { background: var(--ink-700); }
+
+/* Buttons */
+.ss-btn-primary { background: var(--red-grad); box-shadow: var(--red-glow); }
+.ss-btn-primary:hover:not(:disabled) { background: var(--red-grad); filter: brightness(1.06); }
+.ss-btn-dark { background: var(--ink-800); }
+
+.ss-footer { border-top-color: var(--color-border); color: #8a8a94; }
