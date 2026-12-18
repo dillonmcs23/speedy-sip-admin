@@ -22,6 +22,8 @@ export default function RepairDetail() {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [rate, setRate] = useState('')
+  const [fixing, setFixing] = useState(false)
+  const [after, setAfter] = useState<string[]>([])
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('repairs').select(REPAIR_COLUMNS).eq('id', id!).maybeSingle()
@@ -30,6 +32,7 @@ export default function RepairDetail() {
     setPlan(data.plan ?? '')
     setRate(data.rate_override == null ? '' : String(data.rate_override))
     setPhotos(await signedUrls('repair-photos', data.photo_paths))
+    setAfter(await signedUrls('repair-photos', data.fixed_photo_paths ?? []))
     const [ev, wk] = await Promise.all([
       supabase.from('repair_events').select('id, at, by, what').eq('repair_id', id!).order('at'),
       supabase.from('repair_work').select('*').eq('repair_id', id!).order('work_date'),
@@ -58,18 +61,29 @@ export default function RepairDetail() {
     await load()
   }
 
-  // Marking it fixed bills the job: one invoice per paid tech with unbilled
-  // work here, emailed to Speedy Sip AP.
-  async function markFixed() {
-    await update({ status: 'fixed' })
-    const techs = [...new Set(work.filter((w) => !w.invoice_id && !w.payment_id).map((w) => w.tech_id))]
-    const sent: string[] = []
-    for (const t of techs) {
-      if (t !== profile!.id && profile!.role !== 'owner') continue
-      const { data } = await supabase.functions.invoke('send-invoice', { body: { repair_id: repair!.id, tech_id: t, labels: EQUIPMENT_LABELS } })
-      if (data?.number) sent.push(`Invoice #${data.number} (${money(Number(data.total))})${data.emailed ? ' sent to Speedy Sip AP' : ' saved, but the email did not go out'}`)
+  // Fixed needs an after photo. Then the job is billed: one invoice per paid
+  // tech with unbilled work here, sent to Dillon or Jim to approve.
+  async function markFixed(files: File[]) {
+    if (!files.length) return
+    setError(null)
+    setNotice(null)
+    setFixing(true)
+    try {
+      const paths = await uploadPhotos('repair-photos', repair!.store_id, files.slice(0, 3))
+      const { error } = await supabase.from('repairs').update({ status: 'fixed', fixed_photo_paths: paths }).eq('id', repair!.id)
+      if (error) throw error
+      const techs = [...new Set(work.filter((w) => !w.invoice_id && !w.payment_id).map((w) => w.tech_id))]
+      const sent: string[] = []
+      for (const t of techs) {
+        if (t !== profile!.id && profile!.role !== 'owner') continue
+        const { data } = await supabase.functions.invoke('send-invoice', { body: { action: 'create', repair_id: repair!.id, tech_id: t, labels: EQUIPMENT_LABELS } })
+        if (data?.number) sent.push(`Invoice #${data.number} (${money(Number(data.total))}) is waiting for Dillon or Jim to approve`)
+      }
+      setNotice(sent.length ? sent.join('. ') + '.' : 'Marked fixed.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not mark it fixed.')
     }
-    if (sent.length) setNotice(sent.join('. ') + '.')
+    setFixing(false)
     await load()
   }
 
@@ -101,6 +115,18 @@ export default function RepairDetail() {
             ))}
           </div>
         )}
+        {after.length > 0 && (
+          <>
+            <p className="muted">After the fix:</p>
+            <div className="photos">
+              {after.map((u) => (
+                <a key={u} href={u} target="_blank" rel="noreferrer">
+                  <img src={u} alt="Photo after the fix" />
+                </a>
+              ))}
+            </div>
+          </>
+        )}
         <p className="muted">Assigned to: {org.personName(repair.tech_id) || 'nobody yet'}</p>
         {repair.plan && (
           <p>
@@ -119,9 +145,10 @@ export default function RepairDetail() {
               </button>
             )}
             {repair.status !== 'fixed' ? (
-              <button type="button" className="secondary" onClick={markFixed}>
-                Fixed
-              </button>
+              <label className="button secondary file-button">
+                {fixing ? 'Saving…' : 'Fixed: add after photo'}
+                <input type="file" accept="image/*" capture="environment" multiple hidden disabled={fixing} onChange={(e) => markFixed(Array.from(e.target.files ?? []))} />
+              </label>
             ) : (
               <button type="button" className="secondary" onClick={() => update({ status: 'ack' })}>
                 Reopen
@@ -191,6 +218,7 @@ function WorkLog({ repair, work, onSaved, personName }: { repair: Repair; work: 
   const [date, setDate] = useState(today)
   const [hours, setHours] = useState('')
   const [amount, setAmount] = useState('')
+  const [miles, setMiles] = useState('')
   const [card, setCard] = useState<'mine' | 'company'>('mine')
   const [note, setNote] = useState('')
   const [files, setFiles] = useState<File[]>([])
@@ -201,7 +229,8 @@ function WorkLog({ repair, work, onSaved, personName }: { repair: Repair; work: 
     e.preventDefault()
     const h = Number(hours || 0)
     const r = Number(amount || 0)
-    if (!(h > 0 || r > 0)) return setError('Add hours or a receipt amount.')
+    const mi = Number(miles || 0)
+    if (!(h > 0 || r > 0 || mi > 0)) return setError('Add hours, miles or a receipt amount.')
     setBusy(true)
     setError(null)
     try {
@@ -213,6 +242,7 @@ function WorkLog({ repair, work, onSaved, personName }: { repair: Repair; work: 
         hours: h,
         receipts: card === 'mine' ? r : 0,
         company_receipts: card === 'company' ? r : 0,
+        miles: mi,
         note: note.trim() || null,
         receipt_paths,
       })
@@ -221,6 +251,7 @@ function WorkLog({ repair, work, onSaved, personName }: { repair: Repair; work: 
       if (repair.status === 'new') await supabase.from('repairs').update({ status: 'ack' }).eq('id', repair.id)
       setHours('')
       setAmount('')
+      setMiles('')
       setNote('')
       setFiles([])
       onSaved()
@@ -238,6 +269,7 @@ function WorkLog({ repair, work, onSaved, personName }: { repair: Repair; work: 
   const totalH = work.reduce((s, w) => s + Number(w.hours), 0)
   const mine = work.reduce((s, w) => s + Number(w.receipts), 0)
   const company = work.reduce((s, w) => s + Number(w.company_receipts ?? 0), 0)
+  const totalMi = work.reduce((s, w) => s + Number(w.miles ?? 0), 0)
 
   return (
     <div className="card form">
@@ -248,12 +280,13 @@ function WorkLog({ repair, work, onSaved, personName }: { repair: Repair; work: 
             <li key={w.id}>
               <span>
                 {w.work_date} · {Number(w.hours)} hr
+                {Number(w.miles) > 0 && ` · ${Number(w.miles)} mi`}
                 {Number(w.receipts) > 0 && ` · ${money(Number(w.receipts))} my card`}
                 {Number(w.company_receipts) > 0 && ` · ${money(Number(w.company_receipts))} company card`}
                 {w.note && ` · ${w.note}`}
               </span>
               <span className="muted">
-                {personName(w.tech_id)} · <span className="pill log-status">{w.invoice_id || w.payment_id ? 'Invoiced' : 'Not billed'}</span>
+                {personName(w.tech_id)} · <span className="pill log-status">{w.invoice_id || w.payment_id ? 'Billed' : 'Not billed'}</span>
                 {!w.payment_id && !w.invoice_id && (w.tech_id === profile?.id || profile?.role === 'owner') && (
                   <button type="button" className="link" onClick={() => remove(w)}>
                     Remove
@@ -264,7 +297,7 @@ function WorkLog({ repair, work, onSaved, personName }: { repair: Repair; work: 
           ))}
           <li>
             <strong>
-              Total: {totalH} hr · {money(mine)} to pay back{company > 0 && ` · ${money(company)} company card`}
+              Total: {totalH} hr{totalMi > 0 && ` · ${totalMi} mi`} · {money(mine)} to pay back{company > 0 && ` · ${money(company)} company card`}
             </strong>
           </li>
         </ul>
@@ -280,6 +313,10 @@ function WorkLog({ repair, work, onSaved, personName }: { repair: Repair; work: 
             <input type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} />
           </label>
         </div>
+        <label>
+          Miles driven (round trip)
+          <input type="number" min="0" step="1" inputMode="numeric" value={miles} onChange={(e) => setMiles(e.target.value)} placeholder="0" />
+        </label>
         <label>
           Receipt amount $
           <input type="number" min="0" step="0.01" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" />
@@ -310,7 +347,7 @@ function WorkLog({ repair, work, onSaved, personName }: { repair: Repair; work: 
           {busy ? 'Saving…' : 'Save'}
         </button>
       </form>
-      <p className="muted small">When you tap Fixed, the invoice for this job is emailed to Speedy Sip AP.</p>
+      <p className="muted small">When you mark it fixed (with an after photo), this job's invoice goes to Dillon or Jim to approve, then to Speedy Sip AP.</p>
     </div>
   )
 }
