@@ -246,3 +246,13 @@ table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scro
 @media (max-width: 600px) {
   .bar-row { grid-template-columns: minmax(0, 1fr) 2fr auto; }
 }
+
+/* Invoices */
+.notice { background: #eaf6ea; border: 1.5px solid #9fd09f; border-radius: 14px; padding: 10px 14px; font-weight: 600; }
+.list.invoices { list-style: none; padding: 0; display: grid; gap: 10px; }
+.invoice { padding: 14px 16px; }
+.inv-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.inv-total { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+button.big { width: 100%; padding: 16px; font-size: 1.1rem; }
+.log-status { font-size: 0.8rem; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }

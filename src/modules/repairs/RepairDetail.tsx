@@ -4,7 +4,7 @@ import { useAuth } from '../../auth/AuthProvider'
 import { supabase } from '../../lib/supabase'
 import { useOrg } from '../../lib/org'
 import { canManageRepairs } from '../../lib/roles'
-import { itemLabel, STATUS, URGENCY } from '../../lib/equipment'
+import { EQUIPMENT_LABELS, itemLabel, STATUS, URGENCY } from '../../lib/equipment'
 import PageHead from '../../components/PageHead'
 import { ago, money, REPAIR_COLUMNS, signedUrls, uploadPhotos, type Repair, type Work } from './data'
 
@@ -20,12 +20,15 @@ export default function RepairDetail() {
   const [photos, setPhotos] = useState<string[]>([])
   const [plan, setPlan] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [rate, setRate] = useState('')
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('repairs').select(REPAIR_COLUMNS).eq('id', id!).maybeSingle()
     setRepair((data as Repair) ?? null)
     if (!data) return
     setPlan(data.plan ?? '')
+    setRate(data.rate_override == null ? '' : String(data.rate_override))
     setPhotos(await signedUrls('repair-photos', data.photo_paths))
     const [ev, wk] = await Promise.all([
       supabase.from('repair_events').select('id, at, by, what').eq('repair_id', id!).order('at'),
@@ -49,9 +52,30 @@ export default function RepairDetail() {
 
   async function update(change: Partial<Repair>) {
     setError(null)
+    setNotice(null)
     const { error } = await supabase.from('repairs').update(change).eq('id', repair!.id)
     if (error) setError(error.message)
     await load()
+  }
+
+  // Marking it fixed bills the job: one invoice per paid tech with unbilled
+  // work here, emailed to Speedy Sip AP.
+  async function markFixed() {
+    await update({ status: 'fixed' })
+    const techs = [...new Set(work.filter((w) => !w.invoice_id && !w.payment_id).map((w) => w.tech_id))]
+    const sent: string[] = []
+    for (const t of techs) {
+      if (t !== profile!.id && profile!.role !== 'owner') continue
+      const { data } = await supabase.functions.invoke('send-invoice', { body: { repair_id: repair!.id, tech_id: t, labels: EQUIPMENT_LABELS } })
+      if (data?.number) sent.push(`Invoice #${data.number} (${money(Number(data.total))})${data.emailed ? ' sent to Speedy Sip AP' : ' saved, but the email did not go out'}`)
+    }
+    if (sent.length) setNotice(sent.join('. ') + '.')
+    await load()
+  }
+
+  async function saveRate() {
+    const v = rate.trim() === '' ? null : Number(rate)
+    await update({ rate_override: v })
   }
 
   return (
@@ -91,12 +115,12 @@ export default function RepairDetail() {
           <div className="steps">
             {repair.status === 'new' && (
               <button type="button" onClick={() => update({ status: 'ack' })}>
-                Acknowledge
+                Got it
               </button>
             )}
             {repair.status !== 'fixed' ? (
-              <button type="button" className="secondary" onClick={() => update({ status: 'fixed' })}>
-                Mark fixed
+              <button type="button" className="secondary" onClick={markFixed}>
+                Fixed
               </button>
             ) : (
               <button type="button" className="secondary" onClick={() => update({ status: 'ack' })}>
@@ -126,9 +150,21 @@ export default function RepairDetail() {
               </select>
             </label>
           )}
+          {profile.role === 'owner' && (
+            <label>
+              Hourly rate for this job (blank = normal rate)
+              <span className="two-col">
+                <input type="number" min="0" step="0.5" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} placeholder="Normal rate" />
+                <button type="button" className="secondary" disabled={rate === (repair.rate_override == null ? '' : String(repair.rate_override))} onClick={saveRate}>
+                  Save rate
+                </button>
+              </span>
+            </label>
+          )}
           {error && <p className="error">{error}</p>}
         </div>
       )}
+      {notice && <p className="notice">{notice}</p>}
 
       {logsWork && <WorkLog repair={repair} work={work} onSaved={load} personName={org.personName} />}
 
@@ -151,8 +187,11 @@ export default function RepairDetail() {
 
 function WorkLog({ repair, work, onSaved, personName }: { repair: Repair; work: Work[]; onSaved: () => void; personName: (id: string) => string }) {
   const { profile } = useAuth()
+  const today = new Date().toLocaleDateString('en-CA')
+  const [date, setDate] = useState(today)
   const [hours, setHours] = useState('')
-  const [receipts, setReceipts] = useState('')
+  const [amount, setAmount] = useState('')
+  const [card, setCard] = useState<'mine' | 'company'>('mine')
   const [note, setNote] = useState('')
   const [files, setFiles] = useState<File[]>([])
   const [busy, setBusy] = useState(false)
@@ -161,18 +200,27 @@ function WorkLog({ repair, work, onSaved, personName }: { repair: Repair; work: 
   async function add(e: FormEvent) {
     e.preventDefault()
     const h = Number(hours || 0)
-    const r = Number(receipts || 0)
+    const r = Number(amount || 0)
     if (!(h > 0 || r > 0)) return setError('Add hours or a receipt amount.')
     setBusy(true)
     setError(null)
     try {
       const receipt_paths = await uploadPhotos('receipts', profile!.id, files)
-      const { error } = await supabase
-        .from('repair_work')
-        .insert({ repair_id: repair.id, tech_id: profile!.id, hours: h, receipts: r, note: note.trim() || null, receipt_paths })
+      const { error } = await supabase.from('repair_work').insert({
+        repair_id: repair.id,
+        tech_id: profile!.id,
+        work_date: date || today,
+        hours: h,
+        receipts: card === 'mine' ? r : 0,
+        company_receipts: card === 'company' ? r : 0,
+        note: note.trim() || null,
+        receipt_paths,
+      })
       if (error) throw error
+      // Logging work means the tech has it.
+      if (repair.status === 'new') await supabase.from('repairs').update({ status: 'ack' }).eq('id', repair.id)
       setHours('')
-      setReceipts('')
+      setAmount('')
       setNote('')
       setFiles([])
       onSaved()
@@ -188,23 +236,25 @@ function WorkLog({ repair, work, onSaved, personName }: { repair: Repair; work: 
   }
 
   const totalH = work.reduce((s, w) => s + Number(w.hours), 0)
-  const totalR = work.reduce((s, w) => s + Number(w.receipts), 0)
+  const mine = work.reduce((s, w) => s + Number(w.receipts), 0)
+  const company = work.reduce((s, w) => s + Number(w.company_receipts ?? 0), 0)
 
   return (
     <div className="card form">
-      <h2>Hours and receipts</h2>
+      <h2>Time and receipts</h2>
       {work.length > 0 && (
         <ul className="history">
           {work.map((w) => (
             <li key={w.id}>
               <span>
-                {w.work_date} · {Number(w.hours)} hr{Number(w.receipts) > 0 && ` · ${money(Number(w.receipts))}`}
+                {w.work_date} · {Number(w.hours)} hr
+                {Number(w.receipts) > 0 && ` · ${money(Number(w.receipts))} my card`}
+                {Number(w.company_receipts) > 0 && ` · ${money(Number(w.company_receipts))} company card`}
                 {w.note && ` · ${w.note}`}
-                {w.payment_id ? ' · paid' : ''}
               </span>
               <span className="muted">
-                {personName(w.tech_id)}
-                {!w.payment_id && (w.tech_id === profile?.id || profile?.role === 'owner') && (
+                {personName(w.tech_id)} · <span className="pill log-status">{w.invoice_id || w.payment_id ? 'Invoiced' : 'Not billed'}</span>
+                {!w.payment_id && !w.invoice_id && (w.tech_id === profile?.id || profile?.role === 'owner') && (
                   <button type="button" className="link" onClick={() => remove(w)}>
                     Remove
                   </button>
@@ -214,36 +264,53 @@ function WorkLog({ repair, work, onSaved, personName }: { repair: Repair; work: 
           ))}
           <li>
             <strong>
-              Total: {totalH} hr · {money(totalR)} receipts
+              Total: {totalH} hr · {money(mine)} to pay back{company > 0 && ` · ${money(company)} company card`}
             </strong>
           </li>
         </ul>
       )}
-      {repair.status !== 'new' && (
-        <form onSubmit={add} className="inline-form">
+      <form onSubmit={add} className="form">
+        <div className="two-col">
           <label>
             Hours
-            <input type="number" min="0" step="0.25" inputMode="decimal" value={hours} onChange={(e) => setHours(e.target.value)} />
+            <input type="number" min="0" step="0.25" inputMode="decimal" value={hours} onChange={(e) => setHours(e.target.value)} placeholder="1.5" />
           </label>
           <label>
-            Receipts $
-            <input type="number" min="0" step="0.01" inputMode="decimal" value={receipts} onChange={(e) => setReceipts(e.target.value)} />
+            Date
+            <input type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} />
           </label>
-          <label className="wide">
-            Note
-            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Parts from Home Depot" />
-          </label>
-          <label className="wide">
-            Receipt photos
-            <input type="file" accept="image/*,application/pdf" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 4))} />
-          </label>
-          {error && <p className="error wide">{error}</p>}
-          <button type="submit" disabled={busy} className="wide">
-            {busy ? 'Saving…' : 'Log it'}
-          </button>
-        </form>
-      )}
-      {repair.status === 'new' && <p className="muted">Acknowledge the repair first, then log time and receipts.</p>}
+        </div>
+        <label>
+          Receipt amount $
+          <input type="number" min="0" step="0.01" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" />
+        </label>
+        {Number(amount) > 0 && (
+          <fieldset>
+            <legend>Paid with</legend>
+            <label className="choice">
+              <input type="radio" name="card" checked={card === 'mine'} onChange={() => setCard('mine')} />
+              My card (pay me back)
+            </label>
+            <label className="choice">
+              <input type="radio" name="card" checked={card === 'company'} onChange={() => setCard('company')} />
+              Company card
+            </label>
+          </fieldset>
+        )}
+        <label>
+          What you did
+          <input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder="Replaced pump, parts from Home Depot" />
+        </label>
+        <label>
+          Receipt photo
+          <input type="file" accept="image/*,application/pdf" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 4))} />
+        </label>
+        {error && <p className="error">{error}</p>}
+        <button type="submit" disabled={busy}>
+          {busy ? 'Saving…' : 'Save'}
+        </button>
+      </form>
+      <p className="muted small">When you tap Fixed, the invoice for this job is emailed to Speedy Sip AP.</p>
     </div>
   )
 }

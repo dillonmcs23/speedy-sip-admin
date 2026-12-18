@@ -4,8 +4,8 @@ import Pay from './Pay'
 const pay: ModuleDef = {
   area: 'pay',
   path: 'pay',
-  label: 'Repair pay',
-  description: 'Hours and receipts owed to paid techs.',
+  label: 'Invoices',
+  description: 'Repair hours, receipts and invoices.',
   icon: 'pay',
   element: <Pay />,
 }

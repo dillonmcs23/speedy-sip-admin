@@ -98,3 +98,6 @@ export const STATUS: Record<string, string> = {
   planned: 'Fix planned',
   fixed: 'Fixed',
 }
+
+// key -> label, sent to the invoice email so it can name each repair.
+export const EQUIPMENT_LABELS: Record<string, string> = Object.fromEntries(EQUIPMENT.flatMap((g) => g.items.map((i) => [i.key, i.label])))

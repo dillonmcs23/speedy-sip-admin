@@ -9,7 +9,7 @@ export const AREA_INFO: Record<string, { path: string; label: string; descriptio
   training: { path: 'training', label: 'Training', description: 'How we do things, and checking off new hires.', icon: 'training' },
   announcements: { path: 'announcements', label: 'Announcements', description: 'News for every store or one district.', icon: 'announcements' },
   numbers: { path: 'numbers', label: 'Store numbers', description: 'Sales, labor and repair spend by store.', icon: 'numbers' },
-  pay: { path: 'pay', label: 'Repair pay', description: "Hours and receipts owed to paid techs.", icon: 'pay' },
+  pay: { path: 'pay', label: 'Invoices', description: 'Repair hours, receipts and invoices.', icon: 'pay' },
   stores: { path: 'stores', label: 'Stores', description: 'Stores, districts, routing and QR codes.', icon: 'stores' },
   team: { path: 'team', label: 'Team', description: 'People, roles and access.', icon: 'team' },
 }

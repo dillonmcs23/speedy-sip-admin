@@ -36,7 +36,7 @@ export const ROLE_AREAS: Record<AppRole, string[]> = {
   gm: ['home', 'repairs', 'checklists', 'schedule', 'inventory', 'training', 'announcements', 'numbers'],
   shift_lead: ['home', 'repairs', 'checklists', 'inventory', 'training', 'announcements'],
   team_member: ['home', 'repairs', 'checklists', 'training', 'announcements'],
-  tech: ['home', 'repairs'],
+  tech: ['home', 'repairs', 'pay'],
 }
 
 // Areas an owner can turn on or off for one person. Pay, Stores and Team stay owners only.
