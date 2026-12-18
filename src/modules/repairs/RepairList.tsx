@@ -65,7 +65,9 @@ export default function RepairList() {
             <li key={r.id}>
               <Link to={`/repairs/${r.id}`} className={`row urg-${r.urgency}`}>
                 <span className="row-main">
-                  <strong>{itemLabel(r.item, r.other_item)}</strong>
+                  <strong>
+                    {r.is_test && <span className="pill">Test</span>} {itemLabel(r.item, r.other_item)}
+                  </strong>
                   <span className="muted">
                     {org.storeName(r.store_id)} · {ago(r.created_at)}
                     {r.tech_id && ` · ${org.personName(r.tech_id)}`}

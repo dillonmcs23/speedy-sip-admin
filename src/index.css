@@ -225,3 +225,24 @@ label.choice input { width: 18px; height: 18px; accent-color: #fff; }
   .tile strong { font-size: 1.1rem; }
   .tile span { font-size: 0.8rem; line-height: 1.3; }
 }
+
+/* Public QR report page (phone first) */
+.qr-page { max-width: 560px; margin: 0 auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+.qr-head { display: flex; gap: 14px; align-items: center; margin: 8px 0 16px; }
+.qr-head img { width: 72px; height: auto; flex: none; }
+.qr-head h1 { margin: 0; font-size: 1.8rem; line-height: 1.1; }
+.qr-head p { margin: 4px 0 0; font-weight: 700; }
+.qr-page .card { padding: 20px 16px; }
+.qr-page button[type='submit'], .qr-page .form > button { width: 100%; padding: 16px; font-size: 1.1rem; }
+.qr-test { margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: #fff4d6; border: 1.5px solid #e7c76a; font-weight: 700; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* Phones: never wider than the screen, and no zoom-in when a box is tapped (iOS zooms under 16px). */
+img, video, canvas, svg { max-width: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { overflow-x: clip; }
+input, select, textarea { font-size: max(16px, 1rem); min-width: 0; max-width: 100%; }
+table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 600px) {
+  .bar-row { grid-template-columns: minmax(0, 1fr) 2fr auto; }
+}

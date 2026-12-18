@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useParams } from 'react-router-dom'
-import { EQUIPMENT, OTHER, URGENCY } from '../lib/equipment'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { EQUIPMENT, OTHER, URGENCY, itemLabel } from '../lib/equipment'
 import { shrinkImage } from '../lib/shrinkImage'
 import { FOOTER, logo } from '../lib/brand'
 
@@ -12,6 +12,7 @@ const NAME_KEY = 'speedy-sip-reporter-name'
 
 export default function QrReport() {
   const { token = '' } = useParams()
+  const test = useSearchParams()[0].get('test') === '1'
   const [store, setStore] = useState<{ name: string } | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? '')
@@ -48,6 +49,8 @@ export default function QrReport() {
       form.set('problem', problem.trim())
       form.set('urgency', urgency)
       form.set('website', website)
+      form.set('item_label', itemLabel(item, other.trim()))
+      if (test) form.set('test', '1')
       for (const p of photos) form.append('photos', await shrinkImage(p))
       const r = await fetch(FN, { method: 'POST', body: form, headers: { apikey: KEY } })
       const body = await r.json().catch(() => ({}))
@@ -78,6 +81,7 @@ export default function QrReport() {
           {store && <p>{store.name}</p>}
         </div>
       </header>
+      {test && <p className="qr-test">Test report: this only goes to Dillon.</p>}
       <main className="card">
         {loadError ? (
           <p className="error">{loadError}</p>

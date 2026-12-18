@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthProvider'
 import { supabase } from '../../lib/supabase'
 import { useOrg } from '../../lib/org'
-import { EQUIPMENT, OTHER, URGENCY } from '../../lib/equipment'
+import { itemLabel, EQUIPMENT, OTHER, URGENCY } from '../../lib/equipment'
 import PageHead from '../../components/PageHead'
 import { myStores, uploadPhotos } from './data'
 
@@ -42,6 +42,8 @@ export default function ReportForm() {
         .select('id')
         .single()
       if (error) throw error
+      // Email the alert; a failure here doesn't undo the report.
+      supabase.functions.invoke('repair-notify', { body: { id: data.id, item_label: itemLabel(item, other.trim()) } }).catch(() => {})
       navigate(`/repairs/${data.id}`, { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not send it. Try again.')

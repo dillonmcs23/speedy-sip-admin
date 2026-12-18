@@ -17,6 +17,7 @@ export type Repair = {
   reported_by: string | null
   reporter_name: string | null
   via_qr: boolean
+  is_test: boolean
   created_at: string
   ack_at: string | null
   fixed_at: string | null
@@ -37,7 +38,7 @@ export type Work = {
 }
 
 export const REPAIR_COLUMNS =
-  'id, store_id, item, other_item, problem, urgency, photo_paths, status, tech_id, plan, reported_by, reporter_name, via_qr, created_at, ack_at, fixed_at'
+  'id, store_id, item, other_item, problem, urgency, photo_paths, status, tech_id, plan, reported_by, reporter_name, via_qr, is_test, created_at, ack_at, fixed_at'
 
 // Stores this person can report for. The database checks this too.
 export function myStores(profile: Profile, stores: Store[], districts: District[]): Store[] {

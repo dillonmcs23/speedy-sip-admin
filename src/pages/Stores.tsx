@@ -87,6 +87,9 @@ function StoreRow({ store, onToggle, onNewCode }: { store: Store; onToggle: () =
           </p>
           <a className="button small" href={qr} download={`${store.id}-repair-qr.png`}>
             Download to print
+          </a>{' '}
+          <a className="button small secondary" href={`${url}?test=1`} target="_blank" rel="noreferrer">
+            Send a test report
           </a>
           <p className="muted small">
             Anyone with this code can report a repair for this store without signing in. If it gets out, make a new one and the old code stops working.

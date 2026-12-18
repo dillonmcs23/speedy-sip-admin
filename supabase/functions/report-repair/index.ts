@@ -4,9 +4,13 @@
 // one IP, short text only, and at most 3 photos of 10 MB.
 //
 // GET  ?token=...  -> { store: { id, name } }
-// POST multipart form: token, item, other_item, problem, urgency, name, website, photos[]
+// POST multipart form: token, item, item_label, other_item, problem, urgency, name, website, test, photos[]
+// test=1 marks it a test: the email goes only to the test address (Dillon).
 
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0'
+import { sendRepairAlert } from '../_shared/repairAlert.ts'
+
+declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined
 
 const APP_ORIGINS = (Deno.env.get('APP_ORIGINS') ?? 'https://speedy-sip-admin.netlify.app,http://localhost:5173').split(',')
 const URGENCY = ['down', 'week', 'whenever']
@@ -79,7 +83,8 @@ Deno.serve(async (req) => {
     if (!error) photoPaths.push(path)
   }
 
-  const { error } = await db.from('repairs').insert({
+  const isTest = text('test', 5) === '1'
+  const { data: row, error } = await db.from('repairs').insert({
     store_id: store.id,
     item,
     other_item: item === 'other' ? otherItem : null,
@@ -89,10 +94,15 @@ Deno.serve(async (req) => {
     reporter_name: name,
     reported_by: null,
     via_qr: true,
-  })
-  if (error) {
+    is_test: isTest,
+  }).select('id').single()
+  if (error || !row) {
     console.error('report insert failed', error)
     return reply({ error: 'Could not send it. Try again.' }, 500)
   }
+  // Email in the background so the person isn't kept waiting.
+  const alert = sendRepairAlert(db, row.id, text('item_label', 80) || item).catch((e) => console.error('alert failed', e))
+  if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(alert)
+  else await alert
   return reply({ ok: true })
 })
